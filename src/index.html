@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: sticky-media:; font-src 'self' data:; connect-src 'none'; object-src 'none';"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>便签栈</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-layers" viewBox="0 0 24 24">
+        <path d="M12 3.5 21 8l-9 4.5L3 8l9-4.5Z" />
+        <path d="m4.4 12 7.6 3.8 7.6-3.8" />
+        <path d="m4.4 16 7.6 3.8 7.6-3.8" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="m9 4 6 0-.6 5.2 3.1 3.1-5.5 1.1L9 20l-.7-6.3-3.8-1 3.9-3.5L9 4Z" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="i-more" viewBox="0 0 24 24">
+        <circle cx="5.5" cy="12" r="1.2" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+        <circle cx="18.5" cy="12" r="1.2" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-left" viewBox="0 0 24 24">
+        <path d="m14.5 6-6 6 6 6" />
+      </symbol>
+      <symbol id="i-right" viewBox="0 0 24 24">
+        <path d="m9.5 6 6 6-6 6" />
+      </symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24">
+        <path d="m8.5 7-4.5 4.5 4.5 4.5" />
+        <path d="M4.5 11.5h9.2a5.3 5.3 0 0 1 0 10.6h-3.2" />
+      </symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24">
+        <path d="m15.5 7 4.5 4.5-4.5 4.5" />
+        <path d="M19.5 11.5h-9.2a5.3 5.3 0 0 0 0 10.6h3.2" />
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="6.2" height="6.2" rx="1.4" />
+        <rect x="13.8" y="4" width="6.2" height="6.2" rx="1.4" />
+        <rect x="4" y="13.8" width="6.2" height="6.2" rx="1.4" />
+        <rect x="13.8" y="13.8" width="6.2" height="6.2" rx="1.4" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4.8 7h14.4M9.3 7V4.8h5.4V7M7.2 7l.8 12h8l.8-12M10.2 10.5v5M13.8 10.5v5" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.8" cy="10.8" r="6.3" />
+        <path d="m15.6 15.6 4 4" />
+      </symbol>
+      <symbol id="i-new" viewBox="0 0 24 24">
+        <path d="M12 3.5h6a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V9" />
+        <path d="M12 3.5V9H4.5M8 14h8M8 17h5" />
+      </symbol>
+      <symbol id="i-export" viewBox="0 0 24 24">
+        <path d="M12 4v10M8 8l4-4 4 4" />
+        <path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13" />
+      </symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24">
+        <path d="M4 4 20 20M9.5 5.2A10.9 10.9 0 0 1 12 5c5.2 0 8.5 4.9 9.2 6.1.2.4.2.9 0 1.3-.3.6-1 1.8-2.1 2.9M6.2 7.1C4.5 8.5 3.4 10.2 2.8 11.1c-.2.4-.2.9 0 1.3C3.5 13.6 6.8 18.5 12 18.5c1.4 0 2.7-.3 3.8-.9" />
+        <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+      </symbol>
+      <symbol id="i-power" viewBox="0 0 24 24">
+        <path d="M12 3.8v7.4M7.3 6.4a8 8 0 1 0 9.4 0" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.2 4.2L19 6.9" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24">
+        <path d="m7 10 5 5 5-5" />
+      </symbol>
+      <symbol id="i-image" viewBox="0 0 24 24">
+        <rect x="4" y="5" width="16" height="14" rx="2.2" />
+        <circle cx="9" cy="10" r="1.5" />
+        <path d="m5.5 17 4.8-4.8a1.4 1.4 0 0 1 2 0L18 18" />
+        <path d="m14.5 15.5 1.8-1.8a1.4 1.4 0 0 1 2 0l1.7 1.7" />
+      </symbol>
+      <symbol id="i-image-plus" viewBox="0 0 24 24">
+        <rect x="3.5" y="5" width="13" height="14" rx="2.2" />
+        <circle cx="8" cy="10" r="1.4" />
+        <path d="m4.8 16.5 4-4a1.3 1.3 0 0 1 1.9 0l3.3 3.3" />
+        <path d="M19.5 8v6M16.5 11h6" />
+      </symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24">
+        <path d="M4.5 8.5h3l1.4-2.2h6.2L16.5 8.5h3A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18v-8a1.5 1.5 0 0 1 1.5-1.5Z" />
+        <circle cx="12" cy="13.5" r="3.4" />
+      </symbol>
+      <symbol id="i-checklist" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="5" height="5" rx="1.2" />
+        <path d="m5.1 6.6.9.9 1.8-2" />
+        <path d="M12.5 6.5H20M12.5 12H20M12.5 17.5H20" />
+        <rect x="4" y="9.5" width="5" height="5" rx="1.2" />
+        <rect x="4" y="15" width="5" height="5" rx="1.2" />
+      </symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24">
+        <path d="M7 5v14M4 16l3 3 3-3" />
+        <path d="M13 7h7M13 12h5M13 17h3" />
+      </symbol>
+    </svg>
+
+    <div class="app" id="app">
+      <div class="ambient ambient-one" aria-hidden="true"></div>
+      <div class="ambient ambient-two" aria-hidden="true"></div>
+      <div class="app-grain" aria-hidden="true"></div>
+
+      <header class="titlebar" id="titlebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><use href="#i-layers"></use></svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">便签栈</span>
+            <span class="brand-sub">STICKY STACK</span>
+          </span>
+        </div>
+        <div class="window-actions">
+          <button
+            class="icon-button pin-button"
+            id="pinBtn"
+            type="button"
+            title="窗口置顶"
+            aria-label="窗口置顶"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 24 24"><use href="#i-pin"></use></svg>
+          </button>
+          <button
+            class="icon-button new-button"
+            id="newBtn"
+            type="button"
+            title="新建便签（⌘N）"
+            aria-label="新建便签"
+          >
+            <svg viewBox="0 0 24 24"><use href="#i-plus"></use></svg>
+          </button>
+          <button
+            class="icon-button"
+            id="collapseBtn"
+            type="button"
+            title="收起便签（⌘W）"
+            aria-label="收起便签"
+          >
+            <svg viewBox="0 0 24 24"><use href="#i-chevron-down"></use></svg>
+          </button>
+          <button
+            class="icon-button menu-button"
+            id="menuBtn"
+            type="button"
+            title="更多"
+            aria-label="更多操作"
+            aria-haspopup="menu"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24"><use href="#i-more"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="stage" id="stage">
+        <div class="stack-layer layer-back" id="layerBack" aria-hidden="true"></div>
+        <div class="stack-layer layer-mid" id="layerMid" aria-hidden="true"></div>
+
+        <article class="note-card" id="noteCard" data-color="butter" aria-label="便签编辑区">
+          <div class="paper-texture" aria-hidden="true"></div>
+          <div class="tape" aria-hidden="true"></div>
+          <div class="note-inner">
+            <div class="note-topline">
+              <span class="note-date" id="noteDate">今天</span>
+              <span class="save-state" id="saveState" aria-live="polite">
+                <span class="save-dot" aria-hidden="true"></span>
+                <span id="saveText">已保存</span>
+              </span>
+            </div>
+
+            <nav class="board-bar" id="boardBar" aria-label="板块切换">
+              <div class="board-tabs" id="boardTabs" role="tablist" aria-label="板块"></div>
+              <button class="board-add" id="boardAddBtn" type="button" title="新建板块" aria-label="新建板块">
+                <svg viewBox="0 0 24 24"><use href="#i-plus"></use></svg>
+              </button>
+            </nav>
+
+            <input
+              class="note-title"
+              id="titleInput"
+              type="text"
+              maxlength="120"
+              placeholder="无标题便签"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="便签标题"
+            />
+            <div class="title-rule" aria-hidden="true"></div>
+            <div
+              class="note-body"
+              id="bodyInput"
+              contenteditable="true"
+              role="textbox"
+              aria-multiline="true"
+              spellcheck="false"
+              data-placeholder="写点什么……待办、灵感、一段想记住的话。"
+              aria-label="便签内容"
+            ></div>
+
+            <section class="checklist-panel" id="checklistPanel" hidden aria-label="便签待办">
+              <div class="checklist-head">
+                <span class="checklist-label">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"></use></svg>
+                  待办 <b id="checklistCount">0/0</b>
+                </span>
+                <button class="checklist-add" id="checklistAdd" type="button">＋ 添加</button>
+              </div>
+              <div class="checklist-items" id="checklistItems"></div>
+            </section>
+
+            <section class="attachment-panel" id="attachmentPanel" hidden aria-label="便签图片">
+              <div class="attachment-head">
+                <span class="attachment-label">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"></use></svg>
+                  图片 <b id="attachmentCount">0</b>
+                </span>
+                <div class="attachment-view" id="attachmentView" role="group" aria-label="图片展示方式">
+                  <button class="view-choice" type="button" data-view="thumb" aria-pressed="true">缩略图</button>
+                  <button class="view-choice" type="button" data-view="full" aria-pressed="false">大图</button>
+                </div>
+              </div>
+              <div class="attachment-gallery" id="attachmentGallery" data-view="thumb"></div>
+            </section>
+
+            <footer class="note-footer">
+              <div class="swatches" id="swatches" role="radiogroup" aria-label="便签颜色"></div>
+              <div class="note-tools">
+                <button
+                  class="note-tool"
+                  id="undoBtn"
+                  type="button"
+                  title="撤回上一步"
+                  aria-label="撤回上一步"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24"><use href="#i-undo"></use></svg>
+                </button>
+                <button
+                  class="note-tool"
+                  id="redoBtn"
+                  type="button"
+                  title="重做"
+                  aria-label="重做"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24"><use href="#i-redo"></use></svg>
+                </button>
+                <button
+                  class="note-tool note-tool-text"
+                  id="formatBtn"
+                  type="button"
+                  title="文字格式：颜色、标黄、字号"
+                  aria-label="文字格式"
+                  aria-expanded="false"
+                >Aa</button>
+                <button
+                  class="note-tool"
+                  id="checklistBtn"
+                  type="button"
+                  title="在正文插入复选框"
+                  aria-label="在正文插入复选框"
+                >
+                  <svg viewBox="0 0 24 24"><use href="#i-checklist"></use></svg>
+                </button>
+                <button
+                  class="note-tool"
+                  id="attachBtn"
+                  type="button"
+                  title="添加图片"
+                  aria-label="添加图片"
+                >
+                  <svg viewBox="0 0 24 24"><use href="#i-image-plus"></use></svg>
+                </button>
+                <button
+                  class="note-tool"
+                  id="screenshotBtn"
+                  type="button"
+                  title="截取桌面"
+                  aria-label="截取桌面并添加到便签"
+                >
+                  <svg viewBox="0 0 24 24"><use href="#i-camera"></use></svg>
+                </button>
+                <span class="char-count" id="charCount">0 字</span>
+                <button
+                  class="delete-button"
+                  id="deleteBtn"
+                  type="button"
+                  title="删除这张便签"
+                  aria-label="删除这张便签"
+                >
+                  <svg viewBox="0 0 24 24"><use href="#i-trash"></use></svg>
+                </button>
+              </div>
+            </footer>
+
+            <div class="format-popover" id="formatPopover" hidden role="toolbar" aria-label="文字格式">
+              <div class="format-row">
+                <span class="format-label">字色</span>
+                <div class="format-colors" id="textColors" role="group" aria-label="字体颜色"></div>
+              </div>
+              <div class="format-row">
+                <span class="format-label">样式</span>
+                <div class="format-actions">
+                  <button class="format-chip format-highlight" id="highlightBtn" type="button">标黄</button>
+                  <button class="format-chip" id="clearFormatBtn" type="button">清除格式</button>
+                  <span class="format-hint">选中文字后应用</span>
+                </div>
+              </div>
+              <div class="format-row">
+                <span class="format-label">字号</span>
+                <div class="format-actions">
+                  <button class="format-size" type="button" data-size="2" title="小号字">A−</button>
+                  <button class="format-size" type="button" data-size="3" title="标准字号">A</button>
+                  <button class="format-size" type="button" data-size="5" title="大号字">A＋</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="rail" aria-label="便签切换">
+          <button class="rail-nav" id="prevBtn" type="button" title="上一张便签（⌘[）" aria-label="上一张便签">
+            <svg viewBox="0 0 24 24"><use href="#i-left"></use></svg>
+          </button>
+          <button class="stack-summary" id="stackBtn" type="button" title="查看全部便签（⌘O）">
+            <span class="stack-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><use href="#i-layers"></use></svg>
+            </span>
+            <span class="stack-copy">
+              <span class="stack-label"><b id="stackCount">3</b> 张便签</span>
+              <span class="stack-sub" id="stackSub">叠放中 · 点按查看全部</span>
+            </span>
+            <span class="stack-index" id="stackIndex">1 / 3</span>
+          </button>
+          <button class="rail-nav" id="nextBtn" type="button" title="下一张便签（⌘]）" aria-label="下一张便签">
+            <svg viewBox="0 0 24 24"><use href="#i-right"></use></svg>
+          </button>
+          <button class="rail-nav rail-grid" id="overviewBtn" type="button" title="全部便签" aria-label="全部便签">
+            <svg viewBox="0 0 24 24"><use href="#i-grid"></use></svg>
+          </button>
+        </div>
+      </main>
+
+      <div class="menu-popover" id="menuPopover" role="menu" hidden>
+        <div class="menu-heading">便签栈</div>
+        <button class="menu-item" type="button" role="menuitem" data-command="new">
+          <span class="menu-icon"><svg viewBox="0 0 24 24"><use href="#i-new"></use></svg></span>
+          <span>新建便签</span>
+          <kbd>⌘N</kbd>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-command="overview">
+          <span class="menu-icon"><svg viewBox="0 0 24 24"><use href="#i-grid"></use></svg></span>
+          <span>全部便签</span>
+          <kbd>⌘O</kbd>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-command="move-board" id="moveBoardBtn">
+          <span class="menu-icon"><svg viewBox="0 0 24 24"><use href="#i-grid"></use></svg></span>
+          <span>移动到板块</span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-command="export">
+          <span class="menu-icon"><svg viewBox="0 0 24 24"><use href="#i-export"></use></svg></span>
+          <span>导出备份…</span>
+          <kbd>⇧⌘E</kbd>
+        </button>
+        <div class="menu-separator" role="separator"></div>
+        <button class="menu-item" type="button" role="menuitemcheckbox" data-command="pin" id="menuPinItem" aria-checked="true">
+          <span class="menu-icon"><svg viewBox="0 0 24 24"><use href="#i-pin"></use></svg></span>
+          <span>窗口置顶</span>
+          <span class="menu-check" id="menuPinCheck"><svg viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>
+        </button>
+        <button class="menu-item" type="button" role="menuitem" data-command="hide">
+          <span class="menu-icon"><svg viewBox="0 0 24 24"><use href="#i-eye-off"></use></svg></span>
+          <span>收起窗口</span>
+          <kbd>⌘W</kbd>
+        </button>
+        <div class="menu-separator" role="separator"></div>
+        <button class="menu-item danger" type="button" role="menuitem" data-command="quit">
+          <span class="menu-icon"><svg viewBox="0 0 24 24"><use href="#i-power"></use></svg></span>
+          <span>退出便签栈</span>
+          <kbd>⌘Q</kbd>
+        </button>
+      </div>
+
+      <section class="overview" id="overview" role="dialog" aria-modal="true" aria-labelledby="overviewTitle" hidden>
+        <div class="overview-panel">
+          <header class="overview-head">
+            <div>
+              <p class="overview-kicker">STACK OVERVIEW</p>
+              <h1 id="overviewTitle"><span id="overviewTitleText">所有便签</span> <span id="overviewCount">3</span></h1>
+            </div>
+            <button class="close-button" id="overviewClose" type="button" aria-label="关闭全部便签">
+              <svg viewBox="0 0 24 24"><use href="#i-close"></use></svg>
+            </button>
+          </header>
+
+          <label class="search-box" for="searchInput">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="searchInput" type="search" placeholder="搜索标题或内容" autocomplete="off" spellcheck="false" />
+            <span class="search-esc">esc</span>
+          </label>
+
+          <div class="overview-meta">
+            <span id="overviewHint">点击卡片即可切换</span>
+            <div class="overview-meta-actions">
+              <label class="board-filter" title="按板块筛选">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"></use></svg>
+                <select id="boardSelect" aria-label="按板块筛选"></select>
+              </label>
+              <label class="sort-control" title="批量排序全部便签">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sort"></use></svg>
+                <select id="sortSelect" aria-label="便签排序方式">
+                  <option value="manual">当前顺序</option>
+                  <option value="updated">最近编辑</option>
+                  <option value="created">创建时间</option>
+                  <option value="title">标题</option>
+                </select>
+              </label>
+              <button class="overview-new" id="overviewNew" type="button">
+                <svg viewBox="0 0 24 24"><use href="#i-plus"></use></svg>
+                新建便签
+              </button>
+            </div>
+          </div>
+
+          <div class="note-grid" id="noteGrid"></div>
+        </div>
+      </section>
+
+      <section class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览" hidden>
+        <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+        <div class="lightbox-panel">
+          <header class="lightbox-head">
+            <div class="lightbox-copy">
+              <span class="lightbox-name" id="lightboxName">图片</span>
+              <span class="lightbox-meta" id="lightboxMeta"></span>
+            </div>
+            <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭图片预览">
+              <svg viewBox="0 0 24 24"><use href="#i-close"></use></svg>
+            </button>
+          </header>
+          <div class="lightbox-stage">
+            <button class="lightbox-nav is-prev" id="lightboxPrev" type="button" aria-label="上一张图片">
+              <svg viewBox="0 0 24 24"><use href="#i-left"></use></svg>
+            </button>
+            <div class="lightbox-image-wrap">
+              <img class="lightbox-image" id="lightboxImage" alt="" />
+            </div>
+            <button class="lightbox-nav is-next" id="lightboxNext" type="button" aria-label="下一张图片">
+              <svg viewBox="0 0 24 24"><use href="#i-right"></use></svg>
+            </button>
+          </div>
+          <footer class="lightbox-foot">
+            <span class="lightbox-counter" id="lightboxCounter">1 / 1</span>
+            <button class="lightbox-remove" id="lightboxRemove" type="button">
+              <svg viewBox="0 0 24 24"><use href="#i-trash"></use></svg>
+              从便签移除
+            </button>
+          </footer>
+        </div>
+      </section>
+
+      <div class="board-menu" id="boardMenu" role="menu" hidden>
+        <button class="board-menu-item" type="button" data-board-action="rename">重命名</button>
+        <button class="board-menu-item" type="button" data-board-action="recolor">换颜色</button>
+        <button class="board-menu-item danger" type="button" data-board-action="delete">删除板块</button>
+      </div>
+
+      <div class="board-picker" id="boardPicker" role="menu" hidden>
+        <div class="board-picker-head">移动到板块</div>
+        <div class="board-picker-list" id="boardPickerList"></div>
+      </div>
+
+      <div class="confirm" id="boardModal" hidden>
+        <div class="confirm-backdrop" id="boardModalBackdrop"></div>
+        <div class="confirm-card board-modal-card" role="dialog" aria-modal="true" aria-labelledby="boardModalTitle">
+          <h2 id="boardModalTitle">新建板块</h2>
+          <input class="board-name-input" id="boardNameInput" type="text" maxlength="30" placeholder="板块名称" autocomplete="off" spellcheck="false" />
+          <div class="board-color-row" id="boardColorRow" role="radiogroup" aria-label="板块颜色"></div>
+          <div class="confirm-actions">
+            <button class="button-quiet" id="boardModalCancel" type="button">取消</button>
+            <button class="button-danger board-confirm" id="boardModalConfirm" type="button">确定</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="confirm" id="confirmModal" hidden>
+        <div class="confirm-backdrop" id="confirmBackdrop"></div>
+        <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+          <span class="confirm-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><use href="#i-trash"></use></svg>
+          </span>
+          <h2 id="confirmTitle">删除这张便签？</h2>
+          <p id="confirmText">删除后无法恢复。</p>
+          <div class="confirm-actions">
+            <button class="button-quiet" id="confirmCancel" type="button">取消</button>
+            <button class="button-danger" id="confirmDelete" type="button">删除</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="resize-handle nw" data-corner="nw" title="拖动调整窗口大小" aria-hidden="true"></div>
+      <div class="resize-handle ne" data-corner="ne" title="拖动调整窗口大小" aria-hidden="true"></div>
+      <div class="resize-handle sw" data-corner="sw" title="拖动调整窗口大小" aria-hidden="true"></div>
+      <div class="resize-handle se" data-corner="se" title="拖动调整窗口大小" aria-hidden="true"></div>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>

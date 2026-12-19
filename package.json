@@ -1,0 +1,16 @@
+{
+  "name": "sticky-stack",
+  "productName": "便签栈",
+  "version": "1.0.0",
+  "description": "一张可以叠放、随手切换的桌面便签",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "env -u ELECTRON_RUN_AS_NODE electron .",
+    "pack": "bash scripts/package.sh"
+  },
+  "devDependencies": {
+    "@electron/packager": "^19.0.0",
+    "electron": "45.2.2"
+  }
+}

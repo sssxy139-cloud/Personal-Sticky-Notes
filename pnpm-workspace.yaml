@@ -1,0 +1,4 @@
+minimumReleaseAgeExclude:
+  - electron@45.2.2
+onlyBuiltDependencies:
+  - electron
