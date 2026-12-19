@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+out/
+
+# Local / OS files
+.DS_Store
+*.log
+*.swp
+.env
+.env.*
+
+# Local scratch
+*.tmp
